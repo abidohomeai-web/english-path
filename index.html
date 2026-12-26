@@ -18,7 +18,7 @@
   function load(i,retry){
     if(i===list.length){if(!window.EP)return failed();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});return;}
     box.textContent='Загружаем уроки… '+(i+1)+' / '+list.length;
-    const tag=document.createElement('script');tag.src='./'+list[i]+'.js?v=3'+(retry?'&retry='+retry:'');
+    const tag=document.createElement('script');tag.src='./'+list[i]+'.js?v=4'+(retry?'&retry='+retry:'');
     tag.onload=()=>load(i+1,0);tag.onerror=()=>retry<2?setTimeout(()=>load(i,retry+1),350*(retry+1)):failed();document.body.appendChild(tag);
   }
   load(0,0);

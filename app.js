@@ -76,13 +76,15 @@ const SPLIT = t => String(t || '').replace(/\n+/g, ' ').match(/[^.!?]+[.!?]*["'�
 let sayTok = 0, uttKeep = null, warnedVoice = false;
 function stopSay() { sayTok++; try { if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {} }
 const defRate = () => { const p = P(); if (!p) return 0.9; return p.age <= 8 ? 0.8 : [0.8, 0.8, 0.85, 0.9, 0.95, 0.95][p.pos.lv]; };
+// Одиночную заглавную букву голоса Apple читают как «capital I», поэтому отдаём её строчной с точкой: «i.»
+const spoken = t => { const s = String(t).replace(/~|…|_{2,}/g, ' ').trim(), m = s.match(/^[^A-Za-zА-Яа-яЁё0-9]*([A-Z])[^A-Za-zА-Яа-яЁё0-9]*$/); return m ? m[1].toLowerCase() + '.' : s; };
 // Одно предложение. Если голос не начал говорить за 1,8 с (так бывает на iPhone/iPad) — сброс и вторая попытка
 function utter(text, sp, rate, lang, tok) {
   return new Promise(res => {
     const ss = speechSynthesis; let done = false, tries = 0; const fin = () => { if (!done) { done = true; res(); } };
     const go = () => {
       if (done || tok !== sayTok) return fin(); tries++; const me = tries; let started = false;
-      const u = uttKeep = new SpeechSynthesisUtterance(text.replace(/~|…|_{2,}/g, ' ').trim());
+      const u = uttKeep = new SpeechSynthesisUtterance(spoken(text));
       const v = lang === 'ru' ? voices.find(x => /^ru/i.test(x.lang)) : pickVoice(sp); if (v) u.voice = v; u.lang = v ? v.lang.replace('_', '-') : (lang === 'ru' ? 'ru-RU' : 'en-US'); u.rate = rate;
       if (sp === 'B' && v && v === pickVoice('A')) u.pitch = 0.7;
       u.onstart = () => { started = true; }; u.onend = () => { if (me === tries) fin(); }; u.onerror = () => { if (me === tries) fin(); };
