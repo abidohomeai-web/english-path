@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b5fd6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="English Path">
+<meta name="description" content="Английский каждый день — бесплатное приложение для детей, говорящих по-русски.">
+<title>English Path — английский каждый день</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css?v=2">
+</head><body>
+<div id="app" class="w"><p style="padding:30px;text-align:center">Загрузка…</p></div>
+<noscript><p style="padding:20px">Включите JavaScript, чтобы пользоваться приложением.</p></noscript>
+<script>
+// Ограничиваем число одновременных подключений, в том числе на домашнем сервере.
+(function(){
+  const list=['data/meta','data/abc','data/lv1','data/lv2','data/lv3','data/lv4','data/lv5','app'];
+  const box=document.querySelector('#app p');
+  function failed(){box.textContent='Не удалось загрузить уроки. Проверь интернет и попробуй ещё раз. ';const b=document.createElement('button');b.className='btn';b.textContent='Повторить';b.onclick=()=>location.reload();box.appendChild(b);}
+  function load(i,retry){
+    if(i===list.length){if(!window.EP)return failed();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});return;}
+    box.textContent='Загружаем уроки… '+(i+1)+' / '+list.length;
+    const tag=document.createElement('script');tag.src='./'+list[i]+'.js?v=3'+(retry?'&retry='+retry:'');
+    tag.onload=()=>load(i+1,0);tag.onerror=()=>retry<2?setTimeout(()=>load(i,retry+1),350*(retry+1)):failed();document.body.appendChild(tag);
+  }
+  load(0,0);
+})();
+</script>
+</body></html>
